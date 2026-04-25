@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圖片尋找對對碰 (長輩版)</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Twemoji 以支援高畫質 Emoji -->
+    <script src="https://unpkg.com/twemoji@14.0.2/dist/twemoji.min.js"></script>
+    <!-- 引入 Inter 字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 遊戲網格設定：強制 8 行 */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr); /* 手機預設 5 行 */
+            gap: 0.5rem;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 大螢幕時強制 8x5 */
+        @media (min-width: 768px) {
+            .game-grid {
+                grid-template-columns: repeat(8, 1fr);
+                gap: 0.75rem;
+            }
+        }
+
+        /* 卡片容器 */
+        .card-container {
+            aspect-ratio: 1; /* 正方形 */
+            position: relative;
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 4px solid transparent;
+            overflow: hidden;
+        }
+
+        .card-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        /* 選取狀態 */
+        .card-container.is-selected {
+            border-color: #fbbf24; 
+            background-color: #fffbeb;
+            transform: scale(0.95);
+            box-shadow: 0 0 0 4px #d97706; 
+        }
+
+        /* 配對成功狀態 */
+        .card-container.is-matched {
+            border-color: #4ade80; 
+            opacity: 0.6;
+            pointer-events: none; 
+            background-color: #dcfce7;
+        }
+
+        /* 圖片樣式 - 改為 cover 讓相片填滿卡片 */
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            pointer-events: none;
+        }
+        
+        /* 預設 Emoji 圖示字體大小 */
+        .emoji-icon {
+            font-size: 3.5rem; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            width: 100%;
+            pointer-events: none;
+        }
+        
+        @media (min-width: 768px) {
+            .emoji-icon {
+                font-size: 5rem; 
+            }
+        }
+
+        /* Twemoji 生成的 img 樣式 */
+        .emoji-icon img.emoji {
+            height: 80%;
+            width: 80%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* 數字標籤 (左下角) - 響應式大小 */
+        .number-tag {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.8); 
+            color: white;
+            font-size: 1.1rem; 
+            font-weight: 800;
+            padding: 2px 8px; 
+            border-top-right-radius: 0.6rem; 
+            pointer-events: none;
+            z-index: 10;
+            line-height: 1.2;
+            box-shadow: 1px -1px 3px rgba(0,0,0,0.3); 
+        }
+
+        @media (min-width: 768px) {
+            .number-tag {
+                font-size: 1.6rem; 
+                padding: 2px 12px;
+                border-top-right-radius: 0.8rem;
+            }
+        }
+
+        /* 配對成功的勾勾 */
+        .check-mark {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.6);
+            font-size: 4rem; 
+            color: #16a34a;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 20;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card-container.is-matched .check-mark {
+            opacity: 1;
+        }
+        
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover { background-color: #4338ca; }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #374151;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .btn-secondary:hover { background-color: #d1d5db; }
+
+        /* 新增：與 btn-secondary 大小完全一致的藍色按鈕樣式 */
+        .btn-blue {
+            background-color: #dbeafe; /* Tailwind blue-100 */
+            color: #1e40af; /* Tailwind blue-800 */
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .btn-blue:hover { background-color: #bfdbfe; /* Tailwind blue-200 */ }
+
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-4 px-2">
+
+    <!-- 標題與說明區 -->
+    <header class="text-center mb-4 max-w-3xl w-full">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">尋找對對碰</h1>
+        <p class="text-gray-600 mb-1 text-lg">
+            請長輩找出兩張一樣的圖案，並唸出左下角的數字。
+        </p>
+        <p class="text-sm text-gray-500">
+            排列方式：8 x 5 (共40張) | 設計者：<a href="https://www.facebook.com/chungmenghsiu" target="_blank" class="text-indigo-600 hover:underline">鍾孟修 職能治療師</a>
+        </p>
+    </header>
+
+    <!-- 控制與上傳區 -->
+    <div id="controls-section" class="bg-white p-6 rounded-xl shadow-md mb-6 w-full max-w-3xl text-center">
+        <div class="space-y-6">
+            <div class="flex justify-center w-full">
+                <label class="btn-primary cursor-pointer flex flex-col sm:flex-row justify-center items-center gap-1 sm:gap-2 text-base sm:text-lg px-4 sm:px-8 w-full sm:w-auto text-center leading-snug">
+                    <div class="flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd" /></svg>
+                        <span>自行上傳照片</span>
+                    </div>
+                    <span class="text-sm sm:text-base opacity-90">(推薦長輩熟悉的人物照)</span>
+                    <input type="file" id="image-upload" multiple accept="image/*" class="hidden">
+                </label>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                <!-- 基本圖庫區 -->
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 flex flex-col">
+                    <h3 class="font-bold text-gray-700 mb-3 text-center border-b pb-2">🌟 基礎認知圖庫</h3>
+                    <div class="flex flex-col gap-3 flex-grow justify-center">
+                        <button id="btn-system-emoji" class="btn-secondary flex justify-center items-center gap-2 w-full text-base">
+                            😀 系統表情符號
+                        </button>
+                        <button id="btn-twemoji" class="btn-secondary flex justify-center items-center gap-2 w-full text-base">
+                            🎨 卡通圖示 (Twemoji)
+                        </button>
+                        <button id="btn-wikipedia" class="btn-secondary flex justify-center items-center gap-2 w-full text-base">
+                            🌍 維基百科 (隨機綜合)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 台灣專區 API -->
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 flex flex-col">
+                    <h3 class="font-bold text-blue-800 mb-3 text-center border-b border-blue-200 pb-2">🇹🇼 台灣在地圖庫 (開放資料)</h3>
+                    <div class="flex flex-col gap-3 flex-grow justify-center">
+                        <button id="btn-wiki-taiwan" class="btn-blue flex justify-center items-center gap-2 w-full text-base">
+                            🍜 台灣特色美食與景點
+                        </button>
+                        <button id="btn-taipei-zoo" class="btn-blue flex justify-center items-center gap-2 w-full text-base">
+                            🐘 台北市立動物園
+                        </button>
+                        <button id="btn-kcg-travel" class="btn-blue flex justify-center items-center gap-2 w-full text-base">
+                            ☀️ 高雄熱門觀光景點
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <p id="upload-status" class="text-base text-gray-500 h-6 font-medium mt-2">
+                請選擇上方的圖庫來源開始遊戲。
+            </p>
+        </div>
+    </div>
+
+    <!-- 遊戲進行中的控制列 -->
+    <div id="game-controls" class="hidden mb-4 flex gap-4">
+        <button id="restart-button" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg shadow transition-colors flex items-center gap-2 text-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" /></svg>
+            重新選擇圖庫
+        </button>
+        <div class="bg-white px-6 py-2 rounded-lg shadow font-bold text-indigo-600 flex items-center text-xl">
+            進度：<span id="score-display">0</span> / 20 對
+        </div>
+    </div>
+
+    <!-- 遊戲網格 -->
+    <div id="game-board" class="game-grid">
+        <!-- 卡片將由 JS 生成 -->
+    </div>
+
+    <!-- 獲勝訊息 -->
+    <div id="win-message" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4 transition-opacity duration-300">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full transform scale-100">
+            <div class="text-6xl mb-4">🎉</div>
+            <h2 class="text-3xl font-bold text-green-600 mb-2">挑戰成功！</h2>
+            <p class="text-gray-600 mb-6 text-xl">太厲害了，所有的圖案都找到了！</p>
+            <button id="play-again-button" class="w-full btn-primary text-xl py-4">
+                再玩一次
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 變數與設定 ---
+        const GRID_COLS = 8;
+        const GRID_ROWS = 5;
+        const TOTAL_CARDS = GRID_COLS * GRID_ROWS; // 40
+        const TOTAL_PAIRS = TOTAL_CARDS / 2;       // 20
+
+        const DEFAULT_ICONS = [
+            '🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍍', '🥝', '🥑', '🌽',
+            '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯',
+            '⚽', '🏀', '🚗', '✈️', '🏠', '🎁', '🎈', '⭐', '❤️', '🍀'
+        ];
+
+        let uploadedImages = []; 
+        let gameCards = [];      
+        let selectedCards = [];  
+        let matchedCount = 0;
+        let isProcessing = false;
+        let currentMode = 'system'; 
+
+        // DOM 元素
+        const elements = {
+            uploadInput: document.getElementById('image-upload'),
+            uploadStatus: document.getElementById('upload-status'),
+            btnSystem: document.getElementById('btn-system-emoji'),
+            btnTwemoji: document.getElementById('btn-twemoji'),
+            btnWiki: document.getElementById('btn-wikipedia'),
+            btnWikiTaiwan: document.getElementById('btn-wiki-taiwan'),
+            btnTaipeiZoo: document.getElementById('btn-taipei-zoo'),
+            btnKcgTravel: document.getElementById('btn-kcg-travel'),
+            controlsSection: document.getElementById('controls-section'),
+            gameControls: document.getElementById('game-controls'),
+            restartBtn: document.getElementById('restart-button'),
+            gameBoard: document.getElementById('game-board'),
+            winMessage: document.getElementById('win-message'),
+            playAgainBtn: document.getElementById('play-again-button'),
+            scoreDisplay: document.getElementById('score-display')
+        };
+
+        // --- 事件監聽 ---
+        elements.uploadInput.addEventListener('change', handleImageUpload);
+        elements.btnSystem.addEventListener('click', () => initGame('system'));
+        elements.btnTwemoji.addEventListener('click', () => initGame('twemoji'));
+        elements.btnWiki.addEventListener('click', () => startWikipediaMode('general'));
+        elements.btnWikiTaiwan.addEventListener('click', () => startWikipediaMode('taiwan'));
+        elements.btnTaipeiZoo.addEventListener('click', startTaipeiZooMode);
+        elements.btnKcgTravel.addEventListener('click', startKcgTravelMode);
+        elements.restartBtn.addEventListener('click', resetGameUI);
+        elements.playAgainBtn.addEventListener('click', resetGameUI);
+
+        // --- 功能函數 ---
+
+        function updateStatus(text, colorClass) {
+            // 對應 Tailwind 的顏色
+            elements.uploadStatus.textContent = text;
+            elements.uploadStatus.className = `text-${colorClass}-600 font-medium text-lg h-6 mt-2`;
+        }
+
+        // 核心 API 1: 維基百科 (支援一般、台灣、動物園備用、高雄備用)
+        async function startWikipediaMode(type = 'general') {
+            updateStatus('正在從維基百科載入圖片，請稍候...', 'blue');
+            
+            let terms = [];
+            if (type === 'taiwan') {
+                terms = ['台北101', '珍珠奶茶', '台灣黑熊', '滷肉飯', '玉山', '日月潭', '太魯閣國家公園', '九份', '臭豆腐', '肉圓', '台灣牛肉麵', '台灣獼猴', '台灣梅花鹿', '天燈', '台北捷運', '阿里山國家風景區', '國立故宮博物院', '士林夜市', '芒果冰', '鳳梨酥', '小籠包'];
+            } else if (type === 'zoo') {
+                terms = ['大熊貓', '無尾熊', '企鵝', '長頸鹿', '大象', '獅子', '老虎', '河馬', '斑馬', '犀牛', '黑熊', '水獺', '狐獴', '袋鼠', '紅鶴', '羊駝', '駱駝', '孔雀'];
+            } else if (type === 'kcg') {
+                terms = ['高雄85大樓', '蓮池潭', '龍虎塔', '駁二藝術特區', '打狗英國領事館', '旗津', '愛河', '高雄巨蛋', '衛武營國家藝術文化中心', '大港橋', '西子灣', '壽山', '六合夜市', '瑞豐夜市', '美麗島站', '澄清湖'];
+            } else {
+                terms = ['蘋果', '香蕉', '貓', '狗', '汽車', '獅子', '大象', '老虎', '熊', '向日葵', '玫瑰', '草莓', '葡萄', '西瓜', '飛機', '火車', '輪船', '富士山', '地球', '月球', '企鵝', '長頸鹿'];
+            }
+            
+            const url = `https://zh.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(terms.join('|'))}&prop=pageimages&pithumbsize=500&format=json&origin=*`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                const pages = data.query.pages;
+                let imageUrls = [];
+                
+                for (const key in pages) {
+                    if (pages[key].thumbnail && pages[key].thumbnail.source) {
+                        imageUrls.push(pages[key].thumbnail.source);
+                    }
+                }
+                
+                imageUrls = [...new Set(imageUrls)]; // 移除重複
+                shuffle(imageUrls);
+                const selectedUrls = imageUrls.slice(0, TOTAL_PAIRS);
+                
+                if (selectedUrls.length > 0) {
+                    updateStatus('維基百科圖片載入完成！', 'green');
+                    setTimeout(() => initGame('api_image', selectedUrls), 500);
+                } else {
+                    throw new Error("找不到足夠的圖片");
+                }
+            } catch (error) {
+                console.error(error);
+                updateStatus('載入圖片失敗，請檢查網路連線。', 'red');
+            }
+        }
+
+        // API 2: 台北市立動物園 (data.taipei) - 使用加強版 Proxy 解析 + 失敗備用機制
+        async function startTaipeiZooMode() {
+            updateStatus('正在載入台北動物園開放資料...', 'blue');
+            try {
+                const targetUrl = 'https://data.taipei/api/v1/dataset/a3e2b221-7a24-406b-950f-515121c2105a?scope=resourceAquire&limit=100';
+                // 改用 /get 取得 JSON 物件，能 100% 繞過瀏覽器的 Header CORS 檢查
+                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
+                
+                const response = await fetch(proxyUrl);
+                if (!response.ok) throw new Error("Proxy 回應異常");
+                
+                const proxyData = await response.json();
+                if (!proxyData.contents) throw new Error("無效的資料內容");
+                
+                // 解析政府 API 回傳的真實 JSON
+                const data = JSON.parse(proxyData.contents);
+                
+                let urls = data.result.results
+                    .map(item => item.F_Pic01_URL)
+                    .filter(url => url && url !== '')
+                    .map(url => url.replace(/^http:\/\//i, 'https://'));
+                
+                urls = [...new Set(urls)]; 
+                shuffle(urls);
+                const selectedUrls = urls.slice(0, TOTAL_PAIRS);
+                
+                if (selectedUrls.length > 0) {
+                    updateStatus('動物園圖片載入完成！', 'green');
+                    setTimeout(() => initGame('api_image', selectedUrls), 500);
+                } else {
+                    throw new Error("API 內無圖片資料");
+                }
+            } catch (err) {
+                console.error("動物園 API 錯誤:", err);
+                // 發生錯誤時，自動切換到維基百科的動物圖庫
+                updateStatus('政府 API 連線不穩，自動切換至備用動物圖庫...', 'yellow');
+                setTimeout(() => startWikipediaMode('zoo'), 1500);
+            }
+        }
+
+        // API 3: 高雄景點 (高雄市開放資料) - 使用加強版 Proxy 解析 + 失敗備用機制
+        async function startKcgTravelMode() {
+            updateStatus('正在載入高雄景點開放資料...', 'blue');
+            try {
+                const targetUrl = 'https://api.kcg.gov.tw/api/service/Get/9c8e1450-e833-499c-8320-29b36b7cea5c';
+                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
+                
+                const response = await fetch(proxyUrl);
+                if (!response.ok) throw new Error("Proxy 回應異常");
+                
+                const proxyData = await response.json();
+                if (!proxyData.contents) throw new Error("無效的資料內容");
+                
+                const data = JSON.parse(proxyData.contents);
+                
+                let urls = data.data.XML_Head.Infos.Info
+                    .map(item => item.Picture1)
+                    .filter(url => url && url !== '')
+                    .map(url => url.replace(/^http:\/\//i, 'https://'));
+                
+                urls = [...new Set(urls)];
+                shuffle(urls);
+                const selectedUrls = urls.slice(0, TOTAL_PAIRS);
+                
+                if (selectedUrls.length > 0) {
+                    updateStatus('高雄景點圖片載入完成！', 'green');
+                    setTimeout(() => initGame('api_image', selectedUrls), 500);
+                } else {
+                    throw new Error("API 內無圖片資料");
+                }
+            } catch (err) {
+                console.error("高雄景點 API 錯誤:", err);
+                // 發生錯誤時，自動切換到維基百科的高雄圖庫
+                updateStatus('政府 API 連線不穩，自動切換至備用高雄圖庫...', 'yellow');
+                setTimeout(() => startWikipediaMode('kcg'), 1500);
+            }
+        }
+
+        // 處理圖片上傳
+        function handleImageUpload(e) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            updateStatus(`正在處理 ${files.length} 張圖片...`, 'blue');
+            uploadedImages = [];
+            let loadedCount = 0;
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    uploadedImages.push({
+                        type: 'image',
+                        content: event.target.result,
+                        id: file.name
+                    });
+                    loadedCount++;
+                    if (loadedCount === files.length) {
+                        updateStatus(`已載入 ${loadedCount} 張圖片，準備開始！`, 'green');
+                        setTimeout(() => initGame('upload'), 800);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 初始化遊戲數據
+        function initGame(mode = 'system', customData = []) {
+            currentMode = mode;
+            let sourceItems = [];
+
+            if (mode === 'upload' && uploadedImages.length > 0) {
+                sourceItems = [...uploadedImages];
+            } else if (mode === 'api_image' && customData.length > 0) {
+                sourceItems = customData.map((url, idx) => ({
+                    type: 'image',
+                    content: url,
+                    id: `api-img-${idx}`
+                }));
+            }
+
+            // 處理數量不足的狀況：一律使用預設圖示補足，絕對避免「重複相片導致配對邏輯衝突」的嚴重問題
+            if (sourceItems.length < TOTAL_PAIRS) {
+                const needed = TOTAL_PAIRS - sourceItems.length;
+                const shuffledIcons = [...DEFAULT_ICONS].sort(() => 0.5 - Math.random());
+                for (let i = 0; i < needed; i++) {
+                    sourceItems.push({
+                        type: 'icon',
+                        content: shuffledIcons[i % shuffledIcons.length],
+                        id: `icon-${i}`
+                    });
+                }
+            }
+
+            sourceItems = sourceItems.slice(0, TOTAL_PAIRS);
+
+            gameCards = [];
+            sourceItems.forEach((item, index) => {
+                gameCards.push({ ...item, pairId: index });
+                gameCards.push({ ...item, pairId: index });
+            });
+
+            shuffle(gameCards);
+            renderBoard();
+        }
+
+        // 渲染遊戲板
+        function renderBoard() {
+            elements.controlsSection.classList.add('hidden');
+            elements.gameControls.classList.remove('hidden');
+            elements.winMessage.classList.add('hidden');
+            elements.gameBoard.innerHTML = '';
+            
+            matchedCount = 0;
+            elements.scoreDisplay.textContent = matchedCount;
+
+            gameCards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card-container';
+                cardEl.dataset.index = index;
+                cardEl.dataset.pairId = card.pairId;
+
+                let contentHtml = '';
+                if (card.type === 'image') {
+                    contentHtml = `<img src="${card.content}" class="card-image" alt="card" draggable="false">`;
+                } else {
+                    contentHtml = `<div class="emoji-icon">${card.content}</div>`;
+                }
+
+                cardEl.innerHTML = `
+                    <div class="number-tag">${index + 1}</div>
+                    ${contentHtml}
+                    <div class="check-mark">✓</div>
+                `;
+
+                cardEl.addEventListener('click', () => handleCardClick(cardEl));
+                elements.gameBoard.appendChild(cardEl);
+            });
+
+            if (currentMode === 'twemoji') {
+                twemoji.parse(elements.gameBoard, { folder: 'svg', ext: '.svg' });
+            }
+        }
+
+        // 處理卡片點擊
+        function handleCardClick(cardEl) {
+            if (isProcessing) return;
+            if (cardEl.classList.contains('is-matched')) return;
+            if (cardEl.classList.contains('is-selected')) {
+                cardEl.classList.remove('is-selected');
+                selectedCards = selectedCards.filter(c => c !== cardEl);
+                return;
+            }
+
+            cardEl.classList.add('is-selected');
+            selectedCards.push(cardEl);
+
+            if (selectedCards.length === 2) {
+                checkMatch();
+            }
+        }
+
+        // 檢查配對
+        function checkMatch() {
+            const [card1, card2] = selectedCards;
+            const match = card1.dataset.pairId === card2.dataset.pairId;
+
+            if (match) {
+                matchedCount++;
+                elements.scoreDisplay.textContent = matchedCount;
+                
+                isProcessing = true;
+                setTimeout(() => {
+                    card1.classList.remove('is-selected');
+                    card2.classList.remove('is-selected');
+                    card1.classList.add('is-matched');
+                    card2.classList.add('is-matched');
+                    selectedCards = [];
+                    isProcessing = false;
+
+                    if (matchedCount === TOTAL_PAIRS) {
+                        setTimeout(() => {
+                            elements.winMessage.classList.remove('hidden');
+                        }, 500);
+                    }
+                }, 300);
+
+            } else {
+                isProcessing = true;
+                setTimeout(() => {
+                    card1.classList.remove('is-selected');
+                    card2.classList.remove('is-selected');
+                    selectedCards = [];
+                    isProcessing = false;
+                }, 800);
+            }
+        }
+
+        // 洗牌算法
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 重置回到首頁
+        function resetGameUI() {
+            elements.gameBoard.innerHTML = '';
+            elements.controlsSection.classList.remove('hidden');
+            elements.gameControls.classList.add('hidden');
+            elements.winMessage.classList.add('hidden');
+            elements.uploadInput.value = '';
+            updateStatus('請選擇上方的圖庫來源開始遊戲。', 'gray');
+            uploadedImages = [];
+            selectedCards = [];
+            isProcessing = false;
+        }
+    </script>
+</body>
+</html>
