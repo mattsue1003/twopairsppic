@@ -107,23 +107,23 @@
             position: absolute;
             bottom: 0;
             left: 0;
-            background-color: rgba(0, 0, 0, 0.8); 
+            background-color: rgba(0, 0, 0, 0.75); 
             color: white;
-            font-size: 1.1rem; 
-            font-weight: 800;
-            padding: 2px 8px; 
-            border-top-right-radius: 0.6rem; 
+            font-size: 0.85rem; /* 大幅縮小手機版字體，避免擋住圖片 */
+            font-weight: 700;
+            padding: 2px 6px; /* 縮小手機版內距 */
+            border-top-right-radius: 0.5rem; 
             pointer-events: none;
             z-index: 10;
-            line-height: 1.2;
+            line-height: 1.1;
             box-shadow: 1px -1px 3px rgba(0,0,0,0.3); 
         }
 
         @media (min-width: 768px) {
             .number-tag {
-                font-size: 1.6rem; 
-                padding: 2px 12px;
-                border-top-right-radius: 0.8rem;
+                font-size: 1.4rem; /* 電腦版也微調至更適合的比例 */
+                padding: 4px 10px;
+                border-top-right-radius: 0.7rem;
             }
         }
 
@@ -226,13 +226,13 @@
 
                 <!-- 台灣專區 API -->
                 <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 flex flex-col">
-                    <h3 class="font-bold text-blue-800 mb-3 text-center border-b border-blue-200 pb-2">🇹🇼 台灣在地圖庫 (開放資料)</h3>
+                    <h3 class="font-bold text-blue-800 mb-3 text-center border-b border-blue-200 pb-2">🇹🇼 台灣特色圖庫 (維基百科)</h3>
                     <div class="flex flex-col gap-3 flex-grow justify-center">
                         <button id="btn-wiki-taiwan" class="btn-blue flex justify-center items-center gap-2 w-full text-base">
                             🍜 台灣特色美食與景點
                         </button>
                         <button id="btn-taipei-zoo" class="btn-blue flex justify-center items-center gap-2 w-full text-base">
-                            🐘 台北市立動物園
+                            🐘 各式動物大集合
                         </button>
                         <button id="btn-kcg-travel" class="btn-blue flex justify-center items-center gap-2 w-full text-base">
                             ☀️ 高雄熱門觀光景點
@@ -318,34 +318,38 @@
         elements.uploadInput.addEventListener('change', handleImageUpload);
         elements.btnSystem.addEventListener('click', () => initGame('system'));
         elements.btnTwemoji.addEventListener('click', () => initGame('twemoji'));
+        
+        // 全面改用維基百科 API 來抓取圖片，確保流暢度與連線穩定
         elements.btnWiki.addEventListener('click', () => startWikipediaMode('general'));
         elements.btnWikiTaiwan.addEventListener('click', () => startWikipediaMode('taiwan'));
-        elements.btnTaipeiZoo.addEventListener('click', startTaipeiZooMode);
-        elements.btnKcgTravel.addEventListener('click', startKcgTravelMode);
+        elements.btnTaipeiZoo.addEventListener('click', () => startWikipediaMode('zoo'));
+        elements.btnKcgTravel.addEventListener('click', () => startWikipediaMode('kcg'));
+        
         elements.restartBtn.addEventListener('click', resetGameUI);
         elements.playAgainBtn.addEventListener('click', resetGameUI);
 
         // --- 功能函數 ---
 
         function updateStatus(text, colorClass) {
-            // 對應 Tailwind 的顏色
             elements.uploadStatus.textContent = text;
             elements.uploadStatus.className = `text-${colorClass}-600 font-medium text-lg h-6 mt-2`;
         }
 
-        // 核心 API 1: 維基百科 (支援一般、台灣、動物園備用、高雄備用)
+        // 統一整合的圖庫抓取邏輯 (全基於穩定快速的維基百科開放資源)
         async function startWikipediaMode(type = 'general') {
-            updateStatus('正在從維基百科載入圖片，請稍候...', 'blue');
+            updateStatus('正在載入精美圖片，請稍候...', 'blue');
             
             let terms = [];
             if (type === 'taiwan') {
-                terms = ['台北101', '珍珠奶茶', '台灣黑熊', '滷肉飯', '玉山', '日月潭', '太魯閣國家公園', '九份', '臭豆腐', '肉圓', '台灣牛肉麵', '台灣獼猴', '台灣梅花鹿', '天燈', '台北捷運', '阿里山國家風景區', '國立故宮博物院', '士林夜市', '芒果冰', '鳳梨酥', '小籠包'];
+                terms = ['台北101', '珍珠奶茶', '台灣黑熊', '滷肉飯', '玉山', '日月潭', '太魯閣國家公園', '九份', '臭豆腐', '肉圓', '台灣牛肉麵', '台灣獼猴', '台灣梅花鹿', '天燈', '台北捷運', '阿里山國家風景區', '國立故宮博物院', '士林夜市', '芒果冰', '鳳梨酥', '小籠包', '三杯雞', '蚵仔煎', '牛肉湯', '棺材板', '鼎泰豐', '淡水紅毛城', '野柳地質公園', '赤崁樓', '安平古堡', '龍虎塔', '八卦山大佛', '七星潭', '綠島', '蘭嶼', '澎湖', '金門', '馬祖', '台灣藍鵲', '櫻花鉤吻鮭', '石虎', '白海豚', '黑面琵鷺', '高山茶', '太陽餅', '牛軋糖', '蛋黃酥', '鐵蛋'];
             } else if (type === 'zoo') {
-                terms = ['大熊貓', '無尾熊', '企鵝', '長頸鹿', '大象', '獅子', '老虎', '河馬', '斑馬', '犀牛', '黑熊', '水獺', '狐獴', '袋鼠', '紅鶴', '羊駝', '駱駝', '孔雀'];
+                // 動物主題擴充
+                terms = ['大熊貓', '無尾熊', '企鵝', '長頸鹿', '大象', '獅子', '老虎', '河馬', '斑馬', '犀牛', '黑熊', '水獺', '狐獴', '袋鼠', '紅鶴', '羊駝', '駱駝', '孔雀', '黑猩猩', '紅毛猩猩', '馬來貘', '穿山甲', '梅花鹿', '水豚', '樹懶', '食蟻獸', '北極熊', '海豹', '海獅'];
             } else if (type === 'kcg') {
-                terms = ['高雄85大樓', '蓮池潭', '龍虎塔', '駁二藝術特區', '打狗英國領事館', '旗津', '愛河', '高雄巨蛋', '衛武營國家藝術文化中心', '大港橋', '西子灣', '壽山', '六合夜市', '瑞豐夜市', '美麗島站', '澄清湖'];
+                // 高雄景點擴充
+                terms = ['高雄85大樓', '蓮池潭', '龍虎塔', '駁二藝術特區', '打狗英國領事館', '旗津', '愛河', '高雄巨蛋', '衛武營國家藝術文化中心', '大港橋', '西子灣', '壽山', '六合夜市', '瑞豐夜市', '美麗島站', '澄清湖', '高雄流行音樂中心', '大魯閣草衙道', '義大世界', '佛光山', '旗山老街', '美濃', '田寮月世界', '崗山之眼', '興達港', '柴山', '科工館', '中都濕地公園'];
             } else {
-                terms = ['蘋果', '香蕉', '貓', '狗', '汽車', '獅子', '大象', '老虎', '熊', '向日葵', '玫瑰', '草莓', '葡萄', '西瓜', '飛機', '火車', '輪船', '富士山', '地球', '月球', '企鵝', '長頸鹿'];
+                terms = ['蘋果', '香蕉', '貓', '狗', '汽車', '獅子', '大象', '老虎', '熊', '向日葵', '玫瑰', '草莓', '葡萄', '西瓜', '飛機', '火車', '輪船', '富士山', '地球', '月球', '企鵝', '長頸鹿', '腳踏車', '機車', '公車', '計程車', '熱氣球', '直升機', '鋼琴', '吉他', '小提琴', '長笛', '漢堡', '披薩', '三明治', '熱狗', '冰淇淋', '巧克力', '蛋糕', '餅乾'];
             }
             
             const url = `https://zh.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(terms.join('|'))}&prop=pageimages&pithumbsize=500&format=json&origin=*`;
@@ -364,95 +368,18 @@
                 
                 imageUrls = [...new Set(imageUrls)]; // 移除重複
                 shuffle(imageUrls);
-                const selectedUrls = imageUrls.slice(0, TOTAL_PAIRS);
                 
-                if (selectedUrls.length > 0) {
-                    updateStatus('維基百科圖片載入完成！', 'green');
+                // 只要有抓到圖片，就交給 initGame 去處理（不足 20 張會自動優雅補足）
+                if (imageUrls.length > 0) {
+                    const selectedUrls = imageUrls.slice(0, TOTAL_PAIRS);
+                    updateStatus('圖庫載入完成！', 'green');
                     setTimeout(() => initGame('api_image', selectedUrls), 500);
                 } else {
-                    throw new Error("找不到足夠的圖片");
+                    throw new Error("找不到任何圖片");
                 }
             } catch (error) {
                 console.error(error);
                 updateStatus('載入圖片失敗，請檢查網路連線。', 'red');
-            }
-        }
-
-        // API 2: 台北市立動物園 (data.taipei) - 使用加強版 Proxy 解析 + 失敗備用機制
-        async function startTaipeiZooMode() {
-            updateStatus('正在載入台北動物園開放資料...', 'blue');
-            try {
-                const targetUrl = 'https://data.taipei/api/v1/dataset/a3e2b221-7a24-406b-950f-515121c2105a?scope=resourceAquire&limit=100';
-                // 改用 /get 取得 JSON 物件，能 100% 繞過瀏覽器的 Header CORS 檢查
-                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
-                
-                const response = await fetch(proxyUrl);
-                if (!response.ok) throw new Error("Proxy 回應異常");
-                
-                const proxyData = await response.json();
-                if (!proxyData.contents) throw new Error("無效的資料內容");
-                
-                // 解析政府 API 回傳的真實 JSON
-                const data = JSON.parse(proxyData.contents);
-                
-                let urls = data.result.results
-                    .map(item => item.F_Pic01_URL)
-                    .filter(url => url && url !== '')
-                    .map(url => url.replace(/^http:\/\//i, 'https://'));
-                
-                urls = [...new Set(urls)]; 
-                shuffle(urls);
-                const selectedUrls = urls.slice(0, TOTAL_PAIRS);
-                
-                if (selectedUrls.length > 0) {
-                    updateStatus('動物園圖片載入完成！', 'green');
-                    setTimeout(() => initGame('api_image', selectedUrls), 500);
-                } else {
-                    throw new Error("API 內無圖片資料");
-                }
-            } catch (err) {
-                console.error("動物園 API 錯誤:", err);
-                // 發生錯誤時，自動切換到維基百科的動物圖庫
-                updateStatus('政府 API 連線不穩，自動切換至備用動物圖庫...', 'yellow');
-                setTimeout(() => startWikipediaMode('zoo'), 1500);
-            }
-        }
-
-        // API 3: 高雄景點 (高雄市開放資料) - 使用加強版 Proxy 解析 + 失敗備用機制
-        async function startKcgTravelMode() {
-            updateStatus('正在載入高雄景點開放資料...', 'blue');
-            try {
-                const targetUrl = 'https://api.kcg.gov.tw/api/service/Get/9c8e1450-e833-499c-8320-29b36b7cea5c';
-                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
-                
-                const response = await fetch(proxyUrl);
-                if (!response.ok) throw new Error("Proxy 回應異常");
-                
-                const proxyData = await response.json();
-                if (!proxyData.contents) throw new Error("無效的資料內容");
-                
-                const data = JSON.parse(proxyData.contents);
-                
-                let urls = data.data.XML_Head.Infos.Info
-                    .map(item => item.Picture1)
-                    .filter(url => url && url !== '')
-                    .map(url => url.replace(/^http:\/\//i, 'https://'));
-                
-                urls = [...new Set(urls)];
-                shuffle(urls);
-                const selectedUrls = urls.slice(0, TOTAL_PAIRS);
-                
-                if (selectedUrls.length > 0) {
-                    updateStatus('高雄景點圖片載入完成！', 'green');
-                    setTimeout(() => initGame('api_image', selectedUrls), 500);
-                } else {
-                    throw new Error("API 內無圖片資料");
-                }
-            } catch (err) {
-                console.error("高雄景點 API 錯誤:", err);
-                // 發生錯誤時，自動切換到維基百科的高雄圖庫
-                updateStatus('政府 API 連線不穩，自動切換至備用高雄圖庫...', 'yellow');
-                setTimeout(() => startWikipediaMode('kcg'), 1500);
             }
         }
 
@@ -498,16 +425,37 @@
                 }));
             }
 
-            // 處理數量不足的狀況：一律使用預設圖示補足，絕對避免「重複相片導致配對邏輯衝突」的嚴重問題
+            // 處理數量不足的狀況
             if (sourceItems.length < TOTAL_PAIRS) {
-                const needed = TOTAL_PAIRS - sourceItems.length;
-                const shuffledIcons = [...DEFAULT_ICONS].sort(() => 0.5 - Math.random());
-                for (let i = 0; i < needed; i++) {
-                    sourceItems.push({
-                        type: 'icon',
-                        content: shuffledIcons[i % shuffledIcons.length],
-                        id: `icon-${i}`
-                    });
+                if (mode === 'system' || mode === 'twemoji' || mode === 'upload') {
+                    // 表情符號模式或自行上傳模式，以預設庫補足
+                    const needed = TOTAL_PAIRS - sourceItems.length;
+                    const shuffledIcons = [...DEFAULT_ICONS].sort(() => 0.5 - Math.random());
+                    for (let i = 0; i < needed; i++) {
+                        sourceItems.push({
+                            type: 'icon',
+                            content: shuffledIcons[i % shuffledIcons.length],
+                            id: `icon-${i}`
+                        });
+                    }
+                    // 如果是上傳模式但需要補足，且原本沒有指定為 twemoji，我們強制把模式設為 twemoji
+                    // 這樣渲染時才會調用 twemoji.parse 把它轉成可愛的卡通圖示
+                    if (mode === 'upload') {
+                         currentMode = 'twemoji';
+                    }
+                } else {
+                    // API 圖片模式：若數量不足，循環使用已有照片以保持風格一致。
+                    if (sourceItems.length > 0) {
+                        const needed = TOTAL_PAIRS - sourceItems.length;
+                        let loopIndex = 0;
+                        for (let i = 0; i < needed; i++) {
+                            sourceItems.push({
+                                ...sourceItems[loopIndex % sourceItems.length], 
+                                id: `dup-${i}`
+                            });
+                            loopIndex++;
+                        }
+                    }
                 }
             }
 
