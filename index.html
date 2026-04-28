@@ -3,589 +3,587 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>台語疊字學習</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <title>圖片尋找對對碰 (長輩版)</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Twemoji 以支援高畫質 Emoji -->
+    <script src="https://unpkg.com/twemoji@14.0.2/dist/twemoji.min.js"></script>
+    <!-- 引入 Inter 字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --accent: #ec4899;
-            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            --card-bg: #ffffff;
-            --text-main: #1f2937;
-            --text-muted: #6b7280;
-            --border-color: #e5e7eb;
-        }
-
         body {
-            font-family: 'Noto Sans TC', sans-serif;
-            background: var(--bg-gradient);
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-            box-sizing: border-box;
-            -webkit-font-smoothing: antialiased;
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        h1 {
-            color: var(--primary);
-            margin: 0 0 8px 0;
-            font-size: clamp(1.8rem, 5vw, 2.5rem);
-            font-weight: 900;
-            letter-spacing: 1px;
-        }
-
-        .subtitle {
-            color: var(--text-muted);
-            font-size: 1rem;
-            font-weight: 500;
-        }
-
-        .designer-info {
-            display: inline-block;
-            background-color: rgba(255,255,255,0.6);
-            padding: 4px 12px;
-            border-radius: 20px;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-top: 10px;
-            font-weight: 700;
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border-radius: 32px;
-            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1), 0 10px 20px -5px rgba(0, 0, 0, 0.05);
-            width: 100%;
-            max-width: 600px;
-            padding: 50px 30px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .card-content {
-            transition: opacity 0.3s ease, transform 0.3s ease;
-        }
-
-        .card-content.fade {
-            opacity: 0;
-            transform: scale(0.95);
-        }
-
-        .progress {
-            position: absolute;
-            top: 25px;
-            right: 30px;
-            background: #f3f4f6;
-            padding: 6px 14px;
-            border-radius: 20px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            font-weight: 700;
-        }
-
-        .word-hanzi {
-            font-size: clamp(3.5rem, 10vw, 5.5rem);
-            font-weight: 900;
-            color: var(--text-main);
-            margin: 30px 0;
-            letter-spacing: 4px;
-            text-shadow: 2px 2px 0px #f3f4f6;
-        }
-
-        .answer-section {
+        /* 遊戲網格設定：強制 8 行 */
+        .game-grid {
             display: grid;
-            grid-template-rows: 0fr;
-            transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .answer-section.show {
-            grid-template-rows: 1fr;
-        }
-
-        .answer-inner {
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            transition-delay: 0s;
-        }
-
-        .answer-section.show .answer-inner {
-            opacity: 1;
-            transition-delay: 0.2s;
-            padding-top: 20px;
-            margin-top: 20px;
-            border-top: 2px dashed var(--border-color);
-        }
-
-        .tailo {
-            font-size: clamp(1.8rem, 6vw, 2.5rem);
-            color: var(--accent);
-            font-weight: 900;
-            margin-bottom: 10px;
-        }
-
-        .meaning {
-            font-size: clamp(1.2rem, 4vw, 1.5rem);
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-bottom: 25px;
-        }
-
-        .dict-btn {
-            background-color: #f3f4f6;
-            color: var(--text-main);
-            border: 2px solid transparent;
-            padding: 10px 24px;
-            border-radius: 999px;
-            font-size: 1rem;
-            font-weight: 700;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .dict-btn:hover {
-            background-color: white;
-            border-color: #d1d5db;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-        }
-
-        .controls {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-top: 40px;
-            flex-wrap: wrap;
+            grid-template-columns: repeat(5, 1fr); /* 手機預設 5 行 */
+            gap: 0.5rem;
             width: 100%;
-            max-width: 700px;
+            max-width: 1200px;
+            margin: 0 auto;
         }
 
-        .btn {
-            background-color: white;
-            border: none;
-            color: var(--text-main);
-            padding: 14px 24px;
-            font-size: 1.1rem;
-            border-radius: 999px;
-            cursor: pointer;
-            font-weight: 700;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            font-family: inherit;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        /* 大螢幕時強制 8x5 */
+        @media (min-width: 768px) {
+            .game-grid {
+                grid-template-columns: repeat(8, 1fr);
+                gap: 0.75rem;
+            }
         }
 
-        .btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            color: var(--primary);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        .btn-primary {
-            background-color: var(--primary);
-            color: white;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
-        }
-
-        .btn-primary:hover {
-            background-color: var(--primary-hover);
-            color: white;
-            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
-        }
-
-        .btn-overview {
-            background-color: #10b981;
-            color: white;
-        }
-        .btn-overview:hover {
-            background-color: #059669;
-            color: white;
-        }
-
-        .instructions {
-            margin-top: 40px;
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            text-align: center;
-            line-height: 1.8;
-            background: rgba(255,255,255,0.5);
-            padding: 15px 25px;
-            border-radius: 16px;
-        }
-
-        kbd {
+        /* 卡片容器 */
+        .card-container {
+            aspect-ratio: 1; /* 正方形 */
+            position: relative;
             background: white;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 2px 8px;
-            font-size: 0.85em;
-            box-shadow: 0 2px 0 var(--border-color);
-            font-family: inherit;
-            font-weight: bold;
-            color: var(--text-main);
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 4px solid transparent;
+            overflow: hidden;
         }
 
-        /* Modal (總覽) */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
+        .card-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        /* 選取狀態 */
+        .card-container.is-selected {
+            border-color: #fbbf24; 
+            background-color: #fffbeb;
+            transform: scale(0.95);
+            box-shadow: 0 0 0 4px #d97706; 
+        }
+
+        /* 配對成功狀態 */
+        .card-container.is-matched {
+            border-color: #4ade80; 
+            opacity: 0.6;
+            pointer-events: none; 
+            background-color: #dcfce7;
+        }
+
+        /* 圖片樣式 - 改為 cover 讓相片填滿卡片 */
+        .card-image {
             width: 100%;
             height: 100%;
-            background-color: rgba(17, 24, 39, 0.4);
-            backdrop-filter: blur(4px);
-            z-index: 1000;
+            object-fit: cover; 
+            pointer-events: none;
+        }
+        
+        /* 預設 Emoji 圖示字體大小 */
+        .emoji-icon {
+            font-size: 3.5rem; 
+            display: flex;
             justify-content: center;
             align-items: center;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            height: 100%;
+            width: 100%;
+            pointer-events: none;
+        }
+        
+        @media (min-width: 768px) {
+            .emoji-icon {
+                font-size: 5rem; 
+            }
         }
 
-        .modal-overlay.show {
+        /* Twemoji 生成的 img 樣式 */
+        .emoji-icon img.emoji {
+            height: 80%;
+            width: 80%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* 數字標籤 (左下角) - 響應式大小 */
+        .number-tag {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.75); 
+            color: white;
+            font-size: 0.85rem; /* 大幅縮小手機版字體，避免擋住圖片 */
+            font-weight: 700;
+            padding: 2px 6px; /* 縮小手機版內距 */
+            border-top-right-radius: 0.5rem; 
+            pointer-events: none;
+            z-index: 10;
+            line-height: 1.1;
+            box-shadow: 1px -1px 3px rgba(0,0,0,0.3); 
+        }
+
+        @media (min-width: 768px) {
+            .number-tag {
+                font-size: 1.4rem; /* 電腦版也微調至更適合的比例 */
+                padding: 4px 10px;
+                border-top-right-radius: 0.7rem;
+            }
+        }
+
+        /* 配對成功的勾勾 */
+        .check-mark {
+            position: absolute;
+            inset: 0;
             display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.6);
+            font-size: 4rem; 
+            color: #16a34a;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 20;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card-container.is-matched .check-mark {
             opacity: 1;
         }
-
-        .modal-content {
-            background-color: white;
-            width: 90%;
-            max-width: 800px;
-            max-height: 85vh;
-            border-radius: 24px;
-            padding: 40px 30px;
-            overflow-y: auto;
-            position: relative;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            transform: translateY(20px);
-            transition: transform 0.3s ease;
+        
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
         }
+        .btn-primary:hover { background-color: #4338ca; }
 
-        .modal-overlay.show .modal-content {
-            transform: translateY(0);
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #374151;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
         }
+        .btn-secondary:hover { background-color: #d1d5db; }
 
-        .close-modal {
-            position: absolute;
-            top: 20px;
-            right: 25px;
-            background: #f3f4f6;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            cursor: pointer;
-            color: var(--text-muted);
-            transition: all 0.2s;
-            font-weight: bold;
+        /* 新增：與 btn-secondary 大小完全一致的藍色按鈕樣式 */
+        .btn-blue {
+            background-color: #dbeafe; /* Tailwind blue-100 */
+            color: #1e40af; /* Tailwind blue-800 */
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
         }
+        .btn-blue:hover { background-color: #bfdbfe; /* Tailwind blue-200 */ }
 
-        .close-modal:hover {
-            background: #e5e7eb;
-            color: var(--text-main);
-            transform: rotate(90deg);
-        }
-
-        .overview-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 15px;
-            margin-top: 30px;
-        }
-
-        .overview-item {
-            background-color: white;
-            border: 2px solid #f3f4f6;
-            padding: 15px 10px;
-            border-radius: 16px;
-            text-align: center;
-            cursor: pointer;
-            font-weight: 900;
-            transition: all 0.2s;
-            font-size: 1.2rem;
-            color: var(--text-main);
-        }
-
-        .overview-item:hover {
-            border-color: var(--primary);
-            background-color: #f5f3ff;
-            color: var(--primary);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
-        }
-
-        @media (max-width: 600px) {
-            .card { padding: 40px 20px; border-radius: 24px; }
-            .controls { gap: 10px; }
-            .btn { padding: 12px 16px; font-size: 1rem; flex: 1 1 40%; justify-content: center; }
-            .btn-primary { flex: 1 1 100%; order: -1; margin-bottom: 5px; padding: 16px; }
-            .instructions { padding: 15px; text-align: left; }
-            .modal-content { padding: 30px 20px; }
-        }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col items-center py-4 px-2">
 
-    <header>
-        <h1>台語疊字學習閃卡</h1>
-        <div class="subtitle">收錄 50 組教育部標準漢字與拼音</div>
-        <div class="designer-info">🧑‍🏫 設計者：鍾孟修 職能治療師</div>
+    <!-- 標題與說明區 -->
+    <header class="text-center mb-4 max-w-3xl w-full">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">尋找對對碰</h1>
+        <p class="text-gray-600 mb-1 text-lg">
+            請長輩找出兩張一樣的圖案，並唸出左下角的數字。
+        </p>
+        <p class="text-sm text-gray-500">
+            排列方式：8 x 5 (共40張) | 設計者：<a href="https://www.facebook.com/chungmenghsiu" target="_blank" class="text-indigo-600 hover:underline">鍾孟修 職能治療師</a>
+        </p>
     </header>
 
-    <div class="card" id="flashcard">
-        <div class="progress" id="progressText">1 / 50</div>
-        
-        <div class="card-content" id="cardContent">
-            <div class="word-hanzi" id="wordHanzi">白拋拋</div>
+    <!-- 控制與上傳區 -->
+    <div id="controls-section" class="bg-white p-6 rounded-xl shadow-md mb-6 w-full max-w-3xl text-center">
+        <div class="space-y-6">
+            <div class="flex justify-center w-full">
+                <label class="btn-primary cursor-pointer flex flex-col sm:flex-row justify-center items-center gap-1 sm:gap-2 text-base sm:text-lg px-4 sm:px-8 w-full sm:w-auto text-center leading-snug">
+                    <div class="flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd" /></svg>
+                        <span>自行上傳照片</span>
+                    </div>
+                    <span class="text-sm sm:text-base opacity-90">(推薦長輩熟悉的人物照)</span>
+                    <input type="file" id="image-upload" multiple accept="image/*" class="hidden">
+                </label>
+            </div>
             
-            <div class="answer-section" id="answerSection">
-                <div class="answer-inner">
-                    <div class="tailo" id="wordTailo">peh-phau-phau</div>
-                    <div class="meaning" id="wordMeaning">白皙柔嫩</div>
-                    <a class="dict-btn" id="dictBtn" href="#" target="_blank">🔗 iTaigi 愛台語 (聽發音)</a>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                <!-- 基本圖庫區 -->
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 flex flex-col">
+                    <h3 class="font-bold text-gray-700 mb-3 text-center border-b pb-2">🌟 基礎認知圖庫</h3>
+                    <div class="flex flex-col gap-3 flex-grow justify-center">
+                        <button id="btn-system-emoji" class="btn-secondary flex justify-center items-center gap-2 w-full text-base">
+                            😀 系統表情符號
+                        </button>
+                        <button id="btn-twemoji" class="btn-secondary flex justify-center items-center gap-2 w-full text-base">
+                            🎨 卡通圖示 (Twemoji)
+                        </button>
+                        <button id="btn-wikipedia" class="btn-secondary flex justify-center items-center gap-2 w-full text-base">
+                            🌍 維基百科 (隨機綜合)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 台灣專區 API -->
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 flex flex-col">
+                    <h3 class="font-bold text-blue-800 mb-3 text-center border-b border-blue-200 pb-2">🇹🇼 台灣特色圖庫 (維基百科)</h3>
+                    <div class="flex flex-col gap-3 flex-grow justify-center">
+                        <button id="btn-wiki-taiwan" class="btn-blue flex justify-center items-center gap-2 w-full text-base">
+                            🍜 台灣特色美食與景點
+                        </button>
+                        <button id="btn-taipei-zoo" class="btn-blue flex justify-center items-center gap-2 w-full text-base">
+                            🐘 各式動物大集合
+                        </button>
+                        <button id="btn-kcg-travel" class="btn-blue flex justify-center items-center gap-2 w-full text-base">
+                            ☀️ 高雄熱門觀光景點
+                        </button>
+                    </div>
                 </div>
             </div>
+            
+            <p id="upload-status" class="text-base text-gray-500 h-6 font-medium mt-2">
+                請選擇上方的圖庫來源開始遊戲。
+            </p>
         </div>
     </div>
 
-    <div class="controls">
-        <button class="btn btn-primary" onclick="toggleAnswer()" id="toggleBtn">👀 顯示發音與意思</button>
-        <button class="btn" onclick="prevWord()">◀ 上一個</button>
-        <button class="btn" onclick="nextWord()">下一個 ▶</button>
-        <button class="btn" onclick="randomWord()">🎲 隨機</button>
-        <button class="btn btn-overview" onclick="openOverview()">📋 總覽全部</button>
+    <!-- 遊戲進行中的控制列 -->
+    <div id="game-controls" class="hidden mb-4 flex gap-4">
+        <button id="restart-button" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg shadow transition-colors flex items-center gap-2 text-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" /></svg>
+            重新選擇圖庫
+        </button>
+        <div class="bg-white px-6 py-2 rounded-lg shadow font-bold text-indigo-600 flex items-center text-xl">
+            進度：<span id="score-display">0</span> / 20 對
+        </div>
     </div>
 
-    <div class="instructions">
-        💡 <b>操作小提示：</b><br>
-        • 使用鍵盤 <kbd>◀</kbd> <kbd>▶</kbd> 方向鍵切換上下題。<br>
-        • 按下 <kbd>空白鍵</kbd> 可快速顯示或隱藏解答。
+    <!-- 遊戲網格 -->
+    <div id="game-board" class="game-grid">
+        <!-- 卡片將由 JS 生成 -->
     </div>
 
-    <!-- 總覽 Modal -->
-    <div class="modal-overlay" id="overviewModal">
-        <div class="modal-content">
-            <span class="close-modal" onclick="closeOverview()">✖</span>
-            <h2 style="margin-top: 0; color: var(--primary);">台語疊字總覽 (50組)</h2>
-            <div class="overview-grid" id="overviewGrid">
-                <!-- 動態生成總覽按鈕 -->
-            </div>
+    <!-- 獲勝訊息 -->
+    <div id="win-message" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4 transition-opacity duration-300">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full transform scale-100">
+            <div class="text-6xl mb-4">🎉</div>
+            <h2 class="text-3xl font-bold text-green-600 mb-2">挑戰成功！</h2>
+            <p class="text-gray-600 mb-6 text-xl">太厲害了，所有的圖案都找到了！</p>
+            <button id="play-again-button" class="w-full btn-primary text-xl py-4">
+                再玩一次
+            </button>
         </div>
     </div>
 
     <script>
-        // 50組標準台語疊字資料庫 (經過教育部辭典校對，並優化以符合 iTaigi 搜尋)
-        const wordsData = [
-            // 顏色與視覺
-            { hanzi: "白拋拋", tailo: "peh-phau-phau", meaning: "白皙柔嫩" },
-            { hanzi: "烏趖趖", tailo: "oo-sô-sô", meaning: "黑漆漆" },
-            { hanzi: "紅記記", tailo: "âng-kì-kì", meaning: "紅通通" },
-            { hanzi: "黃錦錦", tailo: "n̂g-kìm-kìm", meaning: "金黃耀眼" },
-            { hanzi: "金鑠鑠", tailo: "kim-sih-sih", meaning: "金光閃閃" },
-            { hanzi: "光焱焱", tailo: "kng-iānn-iānn", meaning: "光芒耀眼" },
-            { hanzi: "暗摸摸", tailo: "àm-moo-moo", meaning: "漆黑一片" },
-            { hanzi: "青恂恂", tailo: "tshenn-sún-sún", meaning: "臉色發青" },
-            { hanzi: "霧颯颯", tailo: "bū-sà-sà", meaning: "模糊不清、搞不清楚" },
-            
-            // 嗅覺與味覺
-            { hanzi: "芳貢貢", tailo: "phang-kòng-kòng", meaning: "香噴噴" },
-            { hanzi: "臭薌薌", tailo: "tshàu-hiang-hiang", meaning: "奇臭無比" },
-            { hanzi: "甜粅粅", tailo: "tinn-but-but", meaning: "甜滋滋" },
-            { hanzi: "鹹篤篤", tailo: "kiâm-tok-tok", meaning: "非常鹹" },
-            { hanzi: "酸微微", tailo: "sng-bî-bî", meaning: "帶有微酸的味道" },
-            { hanzi: "苦澀澀", tailo: "khóo-siap-siap", meaning: "苦澀難嚥" },
-            
-            // 觸覺與狀態
-            { hanzi: "軟膏膏", tailo: "nńg-kô-kô", meaning: "軟趴趴" },
-            { hanzi: "硬硞硞", tailo: "ngē-khok-khok", meaning: "硬邦邦" },
-            { hanzi: "冷吱吱", tailo: "líng-ki-ki", meaning: "冷冰冰" },
-            { hanzi: "燒燙燙", tailo: "sio-thǹg-thǹg", meaning: "熱騰騰" },
-            { hanzi: "輕浮浮", tailo: "khin-phû-phû", meaning: "輕飄飄" },
-            { hanzi: "空硿硿", tailo: "khang-khong-khong", meaning: "空蕩蕩" },
-            { hanzi: "焦涸涸", tailo: "ta-khok-khok", meaning: "乾巴巴" },
-            { hanzi: "澹糊糊", tailo: "tâm-kôo-kôo", meaning: "溼透且黏糊糊" },
-            { hanzi: "黏黐黐", tailo: "liâm-thi-thi", meaning: "黏踢踢" },
-            { hanzi: "滑溜溜", tailo: "ku̍t-liu-liu", meaning: "滑溜溜" },
-            { hanzi: "粗摃摃", tailo: "tshoo-kòng-kòng", meaning: "粗糙不平" },
-            { hanzi: "幼麵麵", tailo: "iù-mī-mī", meaning: "細緻綿密" },
-            
-            // 外觀與體型
-            { hanzi: "肥卒卒", tailo: "puî-tsut-tsut", meaning: "胖嘟嘟" },
-            { hanzi: "瘦卑巴", tailo: "sán-pi-pa", meaning: "瘦巴巴" },
-            { hanzi: "媠當當", tailo: "suí-tang-tang", meaning: "漂亮極了" },
-            { hanzi: "䆀諍諍", tailo: "bái-tsènn-tsènn", meaning: "奇醜無比" },
-            { hanzi: "圓輦輦", tailo: "înn-lián-lián", meaning: "圓滾滾" },
-            { hanzi: "扁貼貼", tailo: "pín-tah-tah", meaning: "扁平狀" },
-            { hanzi: "勇硿硿", tailo: "ióng-khòng-khòng", meaning: "身體強壯" },
-            { hanzi: "虛㾪㾪", tailo: "hi-sán-sán", meaning: "虛弱瘦小" },
-            
-            // 空間與程度
-            { hanzi: "闊莽莽", tailo: "khuah-móng-móng", meaning: "寬闊無邊" },
-            { hanzi: "狹櫼櫼", tailo: "e̍h-tsinn-tsinn", meaning: "狹窄擁擠" },
-            { hanzi: "滿滇滇", tailo: "muá-tīnn-tīnn", meaning: "滿滿的" },
-            { hanzi: "鬆獅獅", tailo: "sang-sai-sai", meaning: "鬆垮垮" },
-            { hanzi: "貴參參", tailo: "kuì-sám-sám", meaning: "非常昂貴 (貴桑桑)" },
-            { hanzi: "俗鑠鑠", tailo: "sio̍k-sih-sih", meaning: "非常便宜" },
-            { hanzi: "碎糊糊", tailo: "tshuì-kôo-kôo", meaning: "碎裂成糊狀" },
-            { hanzi: "清氣氣", tailo: "tshing-khì-khì", meaning: "乾乾淨淨" },
-            
-            // 情緒與動作
-            { hanzi: "氣怫怫", tailo: "khì-phut-phut", meaning: "氣呼呼" },
-            { hanzi: "笑微微", tailo: "tshiò-bî-bî", meaning: "笑咪咪" },
-            { hanzi: "活跳跳", tailo: "ua̍h-thiàu-thiàu", meaning: "活蹦亂跳" },
-            { hanzi: "亂操操", tailo: "luān-tshau-tshau", meaning: "亂七八糟" },
-            { hanzi: "緊趗趗", tailo: "kín-tshuh-tshuh", meaning: "匆匆忙忙" },
-            { hanzi: "慢吞吞", tailo: "bān-thun-thun", meaning: "慢吞吞" },
-            { hanzi: "閒仙仙", tailo: "îng-sian-sian", meaning: "閒閒沒事做" },
-            { hanzi: "戇神神", tailo: "gōng-sîn-sîn", meaning: "發呆、恍神" },
-            { hanzi: "恬吱吱", tailo: "tiām-ki-ki", meaning: "靜悄悄" }
+        // --- 變數與設定 ---
+        const GRID_COLS = 8;
+        const GRID_ROWS = 5;
+        const TOTAL_CARDS = GRID_COLS * GRID_ROWS; // 40
+        const TOTAL_PAIRS = TOTAL_CARDS / 2;       // 20
+
+        const DEFAULT_ICONS = [
+            '🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍍', '🥝', '🥑', '🌽',
+            '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯',
+            '⚽', '🏀', '🚗', '✈️', '🏠', '🎁', '🎈', '⭐', '❤️', '🍀'
         ];
 
-        let currentIndex = 0;
-        let isAnswerShown = false;
+        let uploadedImages = []; 
+        let gameCards = [];      
+        let selectedCards = [];  
+        let matchedCount = 0;
+        let isProcessing = false;
+        let currentMode = 'system'; 
 
-        const cardContentEl = document.getElementById('cardContent');
-        const hanziEl = document.getElementById('wordHanzi');
-        const tailoEl = document.getElementById('wordTailo');
-        const meaningEl = document.getElementById('wordMeaning');
-        const answerSection = document.getElementById('answerSection');
-        const toggleBtn = document.getElementById('toggleBtn');
-        const progressText = document.getElementById('progressText');
-        const dictBtn = document.getElementById('dictBtn');
-        const overviewModal = document.getElementById('overviewModal');
-        const overviewGrid = document.getElementById('overviewGrid');
+        // DOM 元素
+        const elements = {
+            uploadInput: document.getElementById('image-upload'),
+            uploadStatus: document.getElementById('upload-status'),
+            btnSystem: document.getElementById('btn-system-emoji'),
+            btnTwemoji: document.getElementById('btn-twemoji'),
+            btnWiki: document.getElementById('btn-wikipedia'),
+            btnWikiTaiwan: document.getElementById('btn-wiki-taiwan'),
+            btnTaipeiZoo: document.getElementById('btn-taipei-zoo'),
+            btnKcgTravel: document.getElementById('btn-kcg-travel'),
+            controlsSection: document.getElementById('controls-section'),
+            gameControls: document.getElementById('game-controls'),
+            restartBtn: document.getElementById('restart-button'),
+            gameBoard: document.getElementById('game-board'),
+            winMessage: document.getElementById('win-message'),
+            playAgainBtn: document.getElementById('play-again-button'),
+            scoreDisplay: document.getElementById('score-display')
+        };
 
-        function updateCard() {
-            // 加入淡出動畫
-            cardContentEl.classList.add('fade');
+        // --- 事件監聽 ---
+        elements.uploadInput.addEventListener('change', handleImageUpload);
+        elements.btnSystem.addEventListener('click', () => initGame('system'));
+        elements.btnTwemoji.addEventListener('click', () => initGame('twemoji'));
+        
+        // 全面改用維基百科 API 來抓取圖片，確保流暢度與連線穩定
+        elements.btnWiki.addEventListener('click', () => startWikipediaMode('general'));
+        elements.btnWikiTaiwan.addEventListener('click', () => startWikipediaMode('taiwan'));
+        elements.btnTaipeiZoo.addEventListener('click', () => startWikipediaMode('zoo'));
+        elements.btnKcgTravel.addEventListener('click', () => startWikipediaMode('kcg'));
+        
+        elements.restartBtn.addEventListener('click', resetGameUI);
+        elements.playAgainBtn.addEventListener('click', resetGameUI);
+
+        // --- 功能函數 ---
+
+        function updateStatus(text, colorClass) {
+            elements.uploadStatus.textContent = text;
+            elements.uploadStatus.className = `text-${colorClass}-600 font-medium text-lg h-6 mt-2`;
+        }
+
+        // 統一整合的圖庫抓取邏輯 (全基於穩定快速的維基百科開放資源)
+        async function startWikipediaMode(type = 'general') {
+            updateStatus('正在載入精美圖片，請稍候...', 'blue');
             
-            setTimeout(() => {
-                const currentWord = wordsData[currentIndex];
-                hanziEl.textContent = currentWord.hanzi;
-                tailoEl.textContent = currentWord.tailo;
-                meaningEl.textContent = currentWord.meaning;
-                progressText.textContent = `${currentIndex + 1} / ${wordsData.length}`;
-                
-                // 更新「查辭典」按鈕連結 (連往 iTaigi 愛台語)
-                dictBtn.href = `https://itaigi.tw/k/${encodeURIComponent(currentWord.hanzi)}`;
-                
-                // 切換單字時自動隱藏解答
-                isAnswerShown = false;
-                answerSection.classList.remove('show');
-                toggleBtn.textContent = "👀 顯示發音與意思";
-
-                // 淡入動畫
-                cardContentEl.classList.remove('fade');
-            }, 200); // 等待淡出完成後更新內容
-        }
-
-        function toggleAnswer() {
-            isAnswerShown = !isAnswerShown;
-            if (isAnswerShown) {
-                answerSection.classList.add('show');
-                toggleBtn.textContent = "🙈 隱藏發音與意思";
+            let terms = [];
+            if (type === 'taiwan') {
+                terms = ['台北101', '珍珠奶茶', '台灣黑熊', '滷肉飯', '玉山', '日月潭', '太魯閣國家公園', '九份', '臭豆腐', '肉圓', '台灣牛肉麵', '台灣獼猴', '台灣梅花鹿', '天燈', '台北捷運', '阿里山國家風景區', '國立故宮博物院', '士林夜市', '芒果冰', '鳳梨酥', '小籠包', '三杯雞', '蚵仔煎', '牛肉湯', '棺材板', '鼎泰豐', '淡水紅毛城', '野柳地質公園', '赤崁樓', '安平古堡', '龍虎塔', '八卦山大佛', '七星潭', '綠島', '蘭嶼', '澎湖', '金門', '馬祖', '台灣藍鵲', '櫻花鉤吻鮭', '石虎', '白海豚', '黑面琵鷺', '高山茶', '太陽餅', '牛軋糖', '蛋黃酥', '鐵蛋'];
+            } else if (type === 'zoo') {
+                // 動物主題擴充
+                terms = ['大熊貓', '無尾熊', '企鵝', '長頸鹿', '大象', '獅子', '老虎', '河馬', '斑馬', '犀牛', '黑熊', '水獺', '狐獴', '袋鼠', '紅鶴', '羊駝', '駱駝', '孔雀', '黑猩猩', '紅毛猩猩', '馬來貘', '穿山甲', '梅花鹿', '水豚', '樹懶', '食蟻獸', '北極熊', '海豹', '海獅'];
+            } else if (type === 'kcg') {
+                // 高雄景點擴充
+                terms = ['高雄85大樓', '蓮池潭', '龍虎塔', '駁二藝術特區', '打狗英國領事館', '旗津', '愛河', '高雄巨蛋', '衛武營國家藝術文化中心', '大港橋', '西子灣', '壽山', '六合夜市', '瑞豐夜市', '美麗島站', '澄清湖', '高雄流行音樂中心', '大魯閣草衙道', '義大世界', '佛光山', '旗山老街', '美濃', '田寮月世界', '崗山之眼', '興達港', '柴山', '科工館', '中都濕地公園'];
             } else {
-                answerSection.classList.remove('show');
-                toggleBtn.textContent = "👀 顯示發音與意思";
+                terms = ['蘋果', '香蕉', '貓', '狗', '汽車', '獅子', '大象', '老虎', '熊', '向日葵', '玫瑰', '草莓', '葡萄', '西瓜', '飛機', '火車', '輪船', '富士山', '地球', '月球', '企鵝', '長頸鹿', '腳踏車', '機車', '公車', '計程車', '熱氣球', '直升機', '鋼琴', '吉他', '小提琴', '長笛', '漢堡', '披薩', '三明治', '熱狗', '冰淇淋', '巧克力', '蛋糕', '餅乾'];
+            }
+            
+            const url = `https://zh.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(terms.join('|'))}&prop=pageimages&pithumbsize=500&format=json&origin=*`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                const pages = data.query.pages;
+                let imageUrls = [];
+                
+                for (const key in pages) {
+                    if (pages[key].thumbnail && pages[key].thumbnail.source) {
+                        imageUrls.push(pages[key].thumbnail.source);
+                    }
+                }
+                
+                imageUrls = [...new Set(imageUrls)]; // 移除重複
+                shuffle(imageUrls);
+                
+                // 只要有抓到圖片，就交給 initGame 去處理（不足 20 張會自動優雅補足）
+                if (imageUrls.length > 0) {
+                    const selectedUrls = imageUrls.slice(0, TOTAL_PAIRS);
+                    updateStatus('圖庫載入完成！', 'green');
+                    setTimeout(() => initGame('api_image', selectedUrls), 500);
+                } else {
+                    throw new Error("找不到任何圖片");
+                }
+            } catch (error) {
+                console.error(error);
+                updateStatus('載入圖片失敗，請檢查網路連線。', 'red');
             }
         }
 
-        function nextWord() {
-            currentIndex = (currentIndex + 1) % wordsData.length;
-            updateCard();
-        }
+        // 處理圖片上傳
+        function handleImageUpload(e) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
 
-        function prevWord() {
-            currentIndex = (currentIndex - 1 + wordsData.length) % wordsData.length;
-            updateCard();
-        }
+            updateStatus(`正在處理 ${files.length} 張圖片...`, 'blue');
+            uploadedImages = [];
+            let loadedCount = 0;
 
-        function randomWord() {
-            let newIndex = currentIndex;
-            while (newIndex === currentIndex) {
-                newIndex = Math.floor(Math.random() * wordsData.length);
-            }
-            currentIndex = newIndex;
-            updateCard();
-        }
-
-        // 總覽功能
-        function renderOverview() {
-            overviewGrid.innerHTML = '';
-            wordsData.forEach((word, index) => {
-                const btn = document.createElement('div');
-                btn.className = 'overview-item';
-                btn.textContent = word.hanzi;
-                btn.onclick = () => {
-                    currentIndex = index;
-                    updateCard();
-                    closeOverview();
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    uploadedImages.push({
+                        type: 'image',
+                        content: event.target.result,
+                        id: file.name
+                    });
+                    loadedCount++;
+                    if (loadedCount === files.length) {
+                        updateStatus(`已載入 ${loadedCount} 張圖片，準備開始！`, 'green');
+                        setTimeout(() => initGame('upload'), 800);
+                    }
                 };
-                overviewGrid.appendChild(btn);
+                reader.readAsDataURL(file);
             });
         }
 
-        function openOverview() {
-            overviewModal.classList.add('show');
+        // 初始化遊戲數據
+        function initGame(mode = 'system', customData = []) {
+            currentMode = mode;
+            let sourceItems = [];
+
+            if (mode === 'upload' && uploadedImages.length > 0) {
+                sourceItems = [...uploadedImages];
+            } else if (mode === 'api_image' && customData.length > 0) {
+                sourceItems = customData.map((url, idx) => ({
+                    type: 'image',
+                    content: url,
+                    id: `api-img-${idx}`
+                }));
+            }
+
+            // 處理數量不足的狀況
+            if (sourceItems.length < TOTAL_PAIRS) {
+                if (mode === 'system' || mode === 'twemoji' || mode === 'upload') {
+                    // 表情符號模式或自行上傳模式，以預設庫補足
+                    const needed = TOTAL_PAIRS - sourceItems.length;
+                    const shuffledIcons = [...DEFAULT_ICONS].sort(() => 0.5 - Math.random());
+                    for (let i = 0; i < needed; i++) {
+                        sourceItems.push({
+                            type: 'icon',
+                            content: shuffledIcons[i % shuffledIcons.length],
+                            id: `icon-${i}`
+                        });
+                    }
+                    // 如果是上傳模式但需要補足，且原本沒有指定為 twemoji，我們強制把模式設為 twemoji
+                    // 這樣渲染時才會調用 twemoji.parse 把它轉成可愛的卡通圖示
+                    if (mode === 'upload') {
+                         currentMode = 'twemoji';
+                    }
+                } else {
+                    // API 圖片模式：若數量不足，循環使用已有照片以保持風格一致。
+                    if (sourceItems.length > 0) {
+                        const needed = TOTAL_PAIRS - sourceItems.length;
+                        let loopIndex = 0;
+                        for (let i = 0; i < needed; i++) {
+                            sourceItems.push({
+                                ...sourceItems[loopIndex % sourceItems.length], 
+                                id: `dup-${i}`
+                            });
+                            loopIndex++;
+                        }
+                    }
+                }
+            }
+
+            sourceItems = sourceItems.slice(0, TOTAL_PAIRS);
+
+            gameCards = [];
+            sourceItems.forEach((item, index) => {
+                gameCards.push({ ...item, pairId: index });
+                gameCards.push({ ...item, pairId: index });
+            });
+
+            shuffle(gameCards);
+            renderBoard();
         }
 
-        function closeOverview() {
-            overviewModal.classList.remove('show');
-        }
+        // 渲染遊戲板
+        function renderBoard() {
+            elements.controlsSection.classList.add('hidden');
+            elements.gameControls.classList.remove('hidden');
+            elements.winMessage.classList.add('hidden');
+            elements.gameBoard.innerHTML = '';
+            
+            matchedCount = 0;
+            elements.scoreDisplay.textContent = matchedCount;
 
-        // 點擊 Modal 外圍可關閉
-        window.onclick = function(event) {
-            if (event.target == overviewModal) {
-                closeOverview();
+            gameCards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card-container';
+                cardEl.dataset.index = index;
+                cardEl.dataset.pairId = card.pairId;
+
+                let contentHtml = '';
+                if (card.type === 'image') {
+                    contentHtml = `<img src="${card.content}" class="card-image" alt="card" draggable="false">`;
+                } else {
+                    contentHtml = `<div class="emoji-icon">${card.content}</div>`;
+                }
+
+                cardEl.innerHTML = `
+                    <div class="number-tag">${index + 1}</div>
+                    ${contentHtml}
+                    <div class="check-mark">✓</div>
+                `;
+
+                cardEl.addEventListener('click', () => handleCardClick(cardEl));
+                elements.gameBoard.appendChild(cardEl);
+            });
+
+            if (currentMode === 'twemoji') {
+                twemoji.parse(elements.gameBoard, { folder: 'svg', ext: '.svg' });
             }
         }
 
-        // 監聽鍵盤事件
-        document.addEventListener('keydown', (e) => {
-            // 如果總覽彈窗開啟時，不觸發左右切換
-            if (overviewModal.classList.contains('show')) return;
-
-            if (e.key === 'ArrowRight') {
-                nextWord();
-            } else if (e.key === 'ArrowLeft') {
-                prevWord();
-            } else if (e.key === ' ' || e.code === 'Space') {
-                e.preventDefault(); // 防止網頁向下捲動
-                toggleAnswer();
+        // 處理卡片點擊
+        function handleCardClick(cardEl) {
+            if (isProcessing) return;
+            if (cardEl.classList.contains('is-matched')) return;
+            if (cardEl.classList.contains('is-selected')) {
+                cardEl.classList.remove('is-selected');
+                selectedCards = selectedCards.filter(c => c !== cardEl);
+                return;
             }
-        });
 
-        // 初始化
-        updateCard();
-        renderOverview();
+            cardEl.classList.add('is-selected');
+            selectedCards.push(cardEl);
 
+            if (selectedCards.length === 2) {
+                checkMatch();
+            }
+        }
+
+        // 檢查配對
+        function checkMatch() {
+            const [card1, card2] = selectedCards;
+            const match = card1.dataset.pairId === card2.dataset.pairId;
+
+            if (match) {
+                matchedCount++;
+                elements.scoreDisplay.textContent = matchedCount;
+                
+                isProcessing = true;
+                setTimeout(() => {
+                    card1.classList.remove('is-selected');
+                    card2.classList.remove('is-selected');
+                    card1.classList.add('is-matched');
+                    card2.classList.add('is-matched');
+                    selectedCards = [];
+                    isProcessing = false;
+
+                    if (matchedCount === TOTAL_PAIRS) {
+                        setTimeout(() => {
+                            elements.winMessage.classList.remove('hidden');
+                        }, 500);
+                    }
+                }, 300);
+
+            } else {
+                isProcessing = true;
+                setTimeout(() => {
+                    card1.classList.remove('is-selected');
+                    card2.classList.remove('is-selected');
+                    selectedCards = [];
+                    isProcessing = false;
+                }, 800);
+            }
+        }
+
+        // 洗牌算法
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 重置回到首頁
+        function resetGameUI() {
+            elements.gameBoard.innerHTML = '';
+            elements.controlsSection.classList.remove('hidden');
+            elements.gameControls.classList.add('hidden');
+            elements.winMessage.classList.add('hidden');
+            elements.uploadInput.value = '';
+            updateStatus('請選擇上方的圖庫來源開始遊戲。', 'gray');
+            uploadedImages = [];
+            selectedCards = [];
+            isProcessing = false;
+        }
     </script>
 </body>
 </html>
